@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var savedScheme = localStorage.getItem('stackrecall.color-scheme');
+        if (savedScheme === 'light' || savedScheme === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        }
+      } catch (e) {}
+    </script>
+    <title>StackRecall — Developer Tools &amp; Architecture Revision Hub</title>
+    <meta
+      name="description"
+      content="Active recall, flashcards, architecture comparisons, and cheat sheets for 60+ essential developer tools: databases, APIs, hosting, containers, CI/CD, security, queues, and AI."
+    />
+  </head>
+  <body>
+    <a href="#main-heading" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <a href="#explore" class="brand-link" data-nav="explore">
+            <svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+            <span class="brand-name">StackRecall</span>
+          </a>
+          <span class="brand-subtitle">World Tools Revision Workbench</span>
+        </div>
+
+        <nav class="primary-nav" aria-label="Primary views">
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-tab" data-view="explore" aria-current="page">
+                Explore &amp; Reference
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-tab" data-view="flashcards">
+                Flashcards
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-tab" data-view="quiz">
+                Scenario Quiz
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-tab" data-view="compare">
+                Compare
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-add-tool">
+            + Add Tool
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-settings" aria-label="Progress &amp; Backup Settings">
+            Progress &amp; Backup
+          </button>
+          <button type="button" class="btn btn-icon theme-toggle" id="btn-theme-toggle">
+            <span class="theme-label-to-dark">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span class="visually-hidden">Switch to dark theme</span>
+            </span>
+            <span class="theme-label-to-light">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+              </svg>
+              <span class="visually-hidden">Switch to light theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <section class="hero-strip" aria-labelledby="main-heading">
+        <div class="hero-text">
+          <h1 id="main-heading" tabindex="-1">Revise Modern Engineering Tools</h1>
+          <p class="hero-lead">
+            Master mental models, production gotchas, copy-ready configs, and architectural trade-offs across databases, APIs, hosting, containers, CI/CD, security, queues, and AI.
+          </p>
+        </div>
+        <div class="stats-bar" id="stats-bar" aria-label="Revision progress summary"></div>
+      </section>
+
+      <!-- VIEW 1: EXPLORE & REFERENCE -->
+      <section id="view-explore" class="app-view" aria-label="Explore and search developer tools">
+        <search class="search-panel">
+          <form id="filter-form" class="filter-form">
+            <div class="search-row">
+              <div class="search-field-wrap">
+                <label for="search-input" class="visually-hidden">Search tools, concepts, or tags</label>
+                <input
+                  type="search"
+                  id="search-input"
+                  name="q"
+                  placeholder="Search tools, concepts, gotchas (press / to focus)..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="select-wrap">
+                <label for="mastery-filter" class="visually-hidden">Filter by mastery status</label>
+                <select id="mastery-filter" name="status">
+                  <option value="all">All Statuses</option>
+                  <option value="unseen">Unseen</option>
+                  <option value="review">Need Review</option>
+                  <option value="learning">Learning</option>
+                  <option value="mastered">Mastered</option>
+                  <option value="bookmarked">Bookmarked Only</option>
+                </select>
+              </div>
+              <div class="select-wrap">
+                <label for="tier-filter" class="visually-hidden">Filter by tier</label>
+                <select id="tier-filter" name="tier">
+                  <option value="all">All Tiers</option>
+                  <option value="Core Essential">Core Essential</option>
+                  <option value="Industry Standard">Industry Standard</option>
+                  <option value="Specialized">Specialized</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-filters">Reset</button>
+            </div>
+
+            <div class="category-pills" id="category-pills" role="group" aria-label="Filter by tool domain"></div>
+          </form>
+        </search>
+
+        <div class="results-meta">
+          <p id="results-count" class="results-count"></p>
+        </div>
+
+        <div id="tools-grid" class="tools-grid"></div>
+      </section>
+
+      <!-- VIEW 2: FLASHCARDS -->
+      <section id="view-flashcards" class="app-view" hidden aria-label="Active recall flashcards">
+        <div class="mode-toolbar">
+          <div class="mode-controls">
+            <label for="fc-category" class="control-label">Domain:</label>
+            <select id="fc-category"></select>
+            <label for="fc-scope" class="control-label">Deck:</label>
+            <select id="fc-scope">
+              <option value="due">Need Review &amp; Unseen First</option>
+              <option value="bookmarked">Bookmarked Only</option>
+              <option value="all">All Cards</option>
+            </select>
+          </div>
+          <p class="deck-counter" id="fc-counter"></p>
+        </div>
+
+        <div id="flashcard-stage" class="flashcard-stage"></div>
+      </section>
+
+      <!-- VIEW 3: SCENARIO QUIZ -->
+      <section id="view-quiz" class="app-view" hidden aria-label="Engineering scenario quiz">
+        <div class="mode-toolbar">
+          <div class="mode-controls">
+            <label for="quiz-category" class="control-label">Domain:</label>
+            <select id="quiz-category"></select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-new-quiz-round">New 10-Question Round</button>
+          </div>
+          <p class="deck-counter" id="quiz-score-meta"></p>
+        </div>
+
+        <div id="quiz-stage" class="quiz-stage"></div>
+      </section>
+
+      <!-- VIEW 4: COMPARISON MATRIX -->
+      <section id="view-compare" class="app-view" hidden aria-label="Side-by-side tool comparison">
+        <div class="compare-presets" id="compare-presets" aria-label="Popular tool comparisons"></div>
+
+        <div class="compare-selectors">
+          <div class="compare-select-box">
+            <label for="compare-a">Tool A</label>
+            <select id="compare-a"></select>
+          </div>
+          <div class="compare-vs" aria-hidden="true">vs</div>
+          <div class="compare-select-box">
+            <label for="compare-b">Tool B</label>
+            <select id="compare-b"></select>
+          </div>
+        </div>
+
+        <div id="compare-table-wrap" class="table-scroll"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>
+          <strong>StackRecall</strong> — Local-first developer revision studio. Progress &amp; custom tools save in your browser and export cleanly to JSON for version control.
+        </p>
+        <p class="keyboard-hints">
+          Shortcuts: <kbd>/</kbd> Search · <kbd>Esc</kbd> Close dialog · <kbd>Space</kbd> Flip flashcard
+        </p>
+      </div>
+    </footer>
+
+    <!-- TOOL DEEP-DIVE MODAL -->
+    <dialog id="tool-dialog" class="modal-dialog modal-xl" closedby="any" aria-labelledby="tool-dialog-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div class="dialog-title-block">
+            <div class="dialog-badges" id="tool-dialog-badges"></div>
+            <h1 id="tool-dialog-title" class="dialog-title"></h1>
+            <p id="tool-dialog-tagline" class="dialog-tagline"></p>
+          </div>
+          <form method="dialog" class="dialog-close-form">
+            <button type="submit" class="btn btn-ghost btn-icon" aria-label="Close tool details">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </form>
+        </header>
+        <div id="tool-dialog-body" class="dialog-body"></div>
+      </div>
+    </dialog>
+
+    <!-- ADD CUSTOM TOOL MODAL -->
+    <dialog id="add-tool-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="add-tool-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <h1 id="add-tool-title" class="dialog-title">Add Custom Tool Card</h1>
+          <form method="dialog" class="dialog-close-form">
+            <button type="submit" class="btn btn-ghost btn-icon" aria-label="Close add tool dialog">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </form>
+        </header>
+        <div class="dialog-body">
+          <form id="add-tool-form" class="stacked-form">
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label for="custom-name">Tool Name *</label>
+                <input id="custom-name" name="name" type="text" required placeholder="e.g. Caddy / Prisma / Temporal" />
+              </div>
+              <div class="field-group">
+                <label for="custom-category">Category *</label>
+                <select id="custom-category" name="category" required></select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="custom-tagline">One-line Tagline *</label>
+              <input id="custom-tagline" name="tagline" type="text" required placeholder="Durable workflow orchestration for long-running code" />
+            </div>
+            <div class="field-group">
+              <label for="custom-mental-model">Mental Model (How it works) *</label>
+              <textarea id="custom-mental-model" name="mentalModel" rows="3" required placeholder="Explain the core architecture in 2-3 sentences..."></textarea>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label for="custom-use">When to Use (one per line)</label>
+                <textarea id="custom-use" name="whenToUse" rows="3" placeholder="Multi-step sagas&#10;Reliable scheduled retries"></textarea>
+              </div>
+              <div class="field-group">
+                <label for="custom-gotchas">Gotchas &amp; Pitfalls (one per line)</label>
+                <textarea id="custom-gotchas" name="gotchas" rows="3" placeholder="Workflow determinism rules&#10;Payload size limits"></textarea>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="custom-cheat">Cheat Sheet / Key Command</label>
+              <textarea id="custom-cheat" name="cheatSheet" rows="3" placeholder="npx temporal workflow start ..."></textarea>
+            </div>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label for="custom-fc-q">Flashcard Question (Optional)</label>
+                <input id="custom-fc-q" name="fcQuestion" type="text" placeholder="Why must Temporal workflows be deterministic?" />
+              </div>
+              <div class="field-group">
+                <label for="custom-fc-a">Flashcard Answer (Optional)</label>
+                <input id="custom-fc-a" name="fcAnswer" type="text" placeholder="Event-sourcing replays history to recover state." />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btn-cancel-add-tool">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Tool Card</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- PROGRESS & BACKUP SETTINGS MODAL -->
+    <dialog id="settings-dialog" class="modal-dialog modal-md" closedby="any" aria-labelledby="settings-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <h1 id="settings-title" class="dialog-title">Revision Progress &amp; Backup</h1>
+          <form method="dialog" class="dialog-close-form">
+            <button type="submit" class="btn btn-ghost btn-icon" aria-label="Close settings">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </form>
+        </header>
+        <div class="dialog-body stacked-form">
+          <fieldset class="fieldset-box">
+            <legend>Color Theme Preference</legend>
+            <div class="radio-row" id="theme-radios">
+              <label class="radio-pill">
+                <input type="radio" name="themePref" value="system" />
+                <span id="system-theme-label">System</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="themePref" value="light" />
+                <span>Light</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="themePref" value="dark" />
+                <span>Dark</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <section class="settings-section">
+            <h2>Export / Import Revision State (JSON)</h2>
+            <p class="muted-text">
+              Save your mastery ratings, bookmarks, personal notes, and custom tool cards as a JSON file in your repository or transfer across devices.
+            </p>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="btn-export-json">Download Backup JSON</button>
+              <label class="btn btn-secondary file-btn">
+                <span>Import Backup JSON</span>
+                <input type="file" id="input-import-json" accept="application/json,.json" class="visually-hidden" />
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-section danger-zone">
+            <h2>Reset Revision Progress</h2>
+            <p class="muted-text">Clears mastery tags, quiz stats, and bookmarks (custom notes/tools can be backed up first).</p>
+            <button type="button" class="btn btn-danger" id="btn-reset-progress">Reset Progress Data</button>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- CENTRALIZED LIVE REGION FOR SCREEN READERS -->
+    <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

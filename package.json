@@ -1,0 +1,18 @@
+{
+  "name": "stackrecall",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Interactive developer tools, databases, API integrations, hosting, and infrastructure revision hub.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}
