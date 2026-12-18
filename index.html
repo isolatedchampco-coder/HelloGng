@@ -18,25 +18,36 @@
       content="Active recall, flashcards, architecture comparisons, and cheat sheets for 60+ essential developer tools: databases, APIs, hosting, containers, CI/CD, security, queues, and AI."
     />
   </head>
-  <body>
-    <a href="#main-heading" class="skip-link">Skip to main content</a>
+  <body class="flex flex-col min-h-dvh">
+    <a
+      href="#main-heading"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2.5 focus:font-semibold focus:text-accent-ink"
+    >
+      Skip to main content
+    </a>
 
-    <header class="site-header">
-      <div class="header-inner">
-        <div class="brand-group">
-          <a href="#explore" class="brand-link" data-nav="explore">
-            <svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <header class="sticky top-0 z-40 border-b border-hairline bg-header backdrop-blur-md">
+      <div class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div class="mr-auto flex items-baseline gap-2.5">
+          <a
+            href="#explore"
+            class="brand-link inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink no-underline"
+            data-nav="explore"
+          >
+            <svg class="size-5.5 text-accent" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2L2 7l10 5 10-5-10-5z" />
               <path d="M2 17l10 5 10-5" />
               <path d="M2 12l10 5 10-5" />
             </svg>
-            <span class="brand-name">StackRecall</span>
+            <span>StackRecall</span>
           </a>
-          <span class="brand-subtitle">World Tools Revision Workbench</span>
+          <span class="hidden text-xs font-medium text-ink-muted lg:inline">
+            World Tools Revision Workbench
+          </span>
         </div>
 
-        <nav class="primary-nav" aria-label="Primary views">
-          <ul class="nav-list">
+        <nav aria-label="Primary views">
+          <ul class="flex flex-wrap gap-1 list-none">
             <li>
               <button type="button" class="nav-tab" data-view="explore" aria-current="page">
                 Explore &amp; Reference
@@ -60,7 +71,7 @@
           </ul>
         </nav>
 
-        <div class="header-actions">
+        <div class="flex items-center gap-2">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-open-add-tool">
             + Add Tool
           </button>
@@ -86,35 +97,41 @@
       </div>
     </header>
 
-    <main class="page-main">
-      <section class="hero-strip" aria-labelledby="main-heading">
-        <div class="hero-text">
-          <h1 id="main-heading" tabindex="-1">Revise Modern Engineering Tools</h1>
-          <p class="hero-lead">
+    <main class="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:pb-10">
+      <section
+        class="surface-card flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-2xl p-5 sm:p-6"
+        aria-labelledby="main-heading"
+      >
+        <div class="max-w-[62ch] min-w-0">
+          <h1 id="main-heading" tabindex="-1" class="mb-1.5 text-[clamp(1.4rem,1rem+1.3vw,1.95rem)] font-bold text-ink">
+            Revise Modern Engineering Tools
+          </h1>
+          <p class="text-[0.95rem] text-ink-2">
             Master mental models, production gotchas, copy-ready configs, and architectural trade-offs across databases, APIs, hosting, containers, CI/CD, security, queues, and AI.
           </p>
         </div>
-        <div class="stats-bar" id="stats-bar" aria-label="Revision progress summary"></div>
+        <div class="flex flex-wrap gap-2.5" id="stats-bar" aria-label="Revision progress summary"></div>
       </section>
 
       <!-- VIEW 1: EXPLORE & REFERENCE -->
-      <section id="view-explore" class="app-view" aria-label="Explore and search developer tools">
-        <search class="search-panel">
-          <form id="filter-form" class="filter-form">
-            <div class="search-row">
-              <div class="search-field-wrap">
+      <section id="view-explore" class="flex flex-col gap-4" aria-label="Explore and search developer tools">
+        <search class="surface-card block rounded-2xl p-4 sm:p-5">
+          <form id="filter-form" class="flex flex-col gap-3.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="min-w-0 flex-[1_1_280px]">
                 <label for="search-input" class="visually-hidden">Search tools, concepts, or tags</label>
                 <input
                   type="search"
                   id="search-input"
                   name="q"
+                  class="field-control"
                   placeholder="Search tools, concepts, gotchas (press / to focus)..."
                   autocomplete="off"
                 />
               </div>
-              <div class="select-wrap">
+              <div class="min-w-[155px] flex-[0_1_185px]">
                 <label for="mastery-filter" class="visually-hidden">Filter by mastery status</label>
-                <select id="mastery-filter" name="status">
+                <select id="mastery-filter" name="status" class="field-control">
                   <option value="all">All Statuses</option>
                   <option value="unseen">Unseen</option>
                   <option value="review">Need Review</option>
@@ -123,103 +140,103 @@
                   <option value="bookmarked">Bookmarked Only</option>
                 </select>
               </div>
-              <div class="select-wrap">
+              <div class="min-w-[155px] flex-[0_1_185px]">
                 <label for="tier-filter" class="visually-hidden">Filter by tier</label>
-                <select id="tier-filter" name="tier">
+                <select id="tier-filter" name="tier" class="field-control">
                   <option value="all">All Tiers</option>
                   <option value="Core Essential">Core Essential</option>
                   <option value="Industry Standard">Industry Standard</option>
                   <option value="Specialized">Specialized</option>
                 </select>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-filters">Reset</button>
+              <button type="button" class="btn btn-ghost btn-sm text-ink-muted" id="btn-reset-filters">Reset</button>
             </div>
 
-            <div class="category-pills" id="category-pills" role="group" aria-label="Filter by tool domain"></div>
+            <div class="flex flex-wrap gap-2" id="category-pills" role="group" aria-label="Filter by tool domain"></div>
           </form>
         </search>
 
-        <div class="results-meta">
-          <p id="results-count" class="results-count"></p>
+        <div class="flex items-center justify-between px-0.5">
+          <p id="results-count" class="text-sm font-medium text-ink-muted"></p>
         </div>
 
-        <div id="tools-grid" class="tools-grid"></div>
+        <div id="tools-grid" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4"></div>
       </section>
 
       <!-- VIEW 2: FLASHCARDS -->
-      <section id="view-flashcards" class="app-view" hidden aria-label="Active recall flashcards">
-        <div class="mode-toolbar">
-          <div class="mode-controls">
-            <label for="fc-category" class="control-label">Domain:</label>
-            <select id="fc-category"></select>
-            <label for="fc-scope" class="control-label">Deck:</label>
-            <select id="fc-scope">
+      <section id="view-flashcards" class="flex flex-col gap-5" hidden aria-label="Active recall flashcards">
+        <div class="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="fc-category" class="text-sm font-semibold text-ink-2">Domain:</label>
+            <select id="fc-category" class="field-control !w-auto min-w-[175px]"></select>
+            <label for="fc-scope" class="text-sm font-semibold text-ink-2">Deck:</label>
+            <select id="fc-scope" class="field-control !w-auto min-w-[185px]">
               <option value="due">Need Review &amp; Unseen First</option>
               <option value="bookmarked">Bookmarked Only</option>
               <option value="all">All Cards</option>
             </select>
           </div>
-          <p class="deck-counter" id="fc-counter"></p>
+          <p class="text-sm font-bold text-ink-2" id="fc-counter"></p>
         </div>
 
-        <div id="flashcard-stage" class="flashcard-stage"></div>
+        <div id="flashcard-stage" class="mx-auto w-full max-w-[780px]"></div>
       </section>
 
       <!-- VIEW 3: SCENARIO QUIZ -->
-      <section id="view-quiz" class="app-view" hidden aria-label="Engineering scenario quiz">
-        <div class="mode-toolbar">
-          <div class="mode-controls">
-            <label for="quiz-category" class="control-label">Domain:</label>
-            <select id="quiz-category"></select>
+      <section id="view-quiz" class="flex flex-col gap-5" hidden aria-label="Engineering scenario quiz">
+        <div class="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="quiz-category" class="text-sm font-semibold text-ink-2">Domain:</label>
+            <select id="quiz-category" class="field-control !w-auto min-w-[175px]"></select>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-new-quiz-round">New 10-Question Round</button>
           </div>
-          <p class="deck-counter" id="quiz-score-meta"></p>
+          <p class="text-sm font-bold text-ink-2" id="quiz-score-meta"></p>
         </div>
 
-        <div id="quiz-stage" class="quiz-stage"></div>
+        <div id="quiz-stage" class="mx-auto w-full max-w-[780px]"></div>
       </section>
 
       <!-- VIEW 4: COMPARISON MATRIX -->
-      <section id="view-compare" class="app-view" hidden aria-label="Side-by-side tool comparison">
-        <div class="compare-presets" id="compare-presets" aria-label="Popular tool comparisons"></div>
+      <section id="view-compare" class="flex flex-col gap-4" hidden aria-label="Side-by-side tool comparison">
+        <div class="flex flex-wrap gap-2" id="compare-presets" aria-label="Popular tool comparisons"></div>
 
-        <div class="compare-selectors">
-          <div class="compare-select-box">
-            <label for="compare-a">Tool A</label>
-            <select id="compare-a"></select>
+        <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
+          <div class="flex flex-col gap-1.5">
+            <label for="compare-a" class="text-xs font-bold uppercase tracking-wider text-ink-muted">Tool A</label>
+            <select id="compare-a" class="field-control"></select>
           </div>
-          <div class="compare-vs" aria-hidden="true">vs</div>
-          <div class="compare-select-box">
-            <label for="compare-b">Tool B</label>
-            <select id="compare-b"></select>
+          <div class="pb-2 text-center text-sm font-extrabold text-ink-muted" aria-hidden="true">vs</div>
+          <div class="flex flex-col gap-1.5">
+            <label for="compare-b" class="text-xs font-bold uppercase tracking-wider text-ink-muted">Tool B</label>
+            <select id="compare-b" class="field-control"></select>
           </div>
         </div>
 
-        <div id="compare-table-wrap" class="table-scroll"></div>
+        <div id="compare-table-wrap" class="surface-card overflow-x-auto rounded-2xl"></div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="footer-inner">
+    <footer class="mt-auto border-t border-hairline bg-surface">
+      <div class="mx-auto flex max-w-[1320px] flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-4 text-xs sm:text-sm text-ink-muted sm:px-6 lg:px-8">
         <p>
-          <strong>StackRecall</strong> — Local-first developer revision studio. Progress &amp; custom tools save in your browser and export cleanly to JSON for version control.
+          <strong class="text-ink-2">StackRecall</strong> — Local-first developer revision studio. Progress &amp; custom tools save in your browser and export cleanly to JSON for version control.
         </p>
-        <p class="keyboard-hints">
+        <p>
           Shortcuts: <kbd>/</kbd> Search · <kbd>Esc</kbd> Close dialog · <kbd>Space</kbd> Flip flashcard
         </p>
       </div>
     </footer>
 
     <!-- TOOL DEEP-DIVE MODAL -->
-    <dialog id="tool-dialog" class="modal-dialog modal-xl" closedby="any" aria-labelledby="tool-dialog-title">
-      <div class="dialog-shell">
-        <header class="dialog-header">
-          <div class="dialog-title-block">
-            <div class="dialog-badges" id="tool-dialog-badges"></div>
-            <h1 id="tool-dialog-title" class="dialog-title"></h1>
-            <p id="tool-dialog-tagline" class="dialog-tagline"></p>
+    <dialog id="tool-dialog" class="modal-dialog" closedby="any" aria-labelledby="tool-dialog-title">
+      <div class="flex max-h-[90dvb] flex-col">
+        <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-hairline bg-surface px-6 py-4">
+          <div class="min-w-0">
+            <div class="mb-2 flex flex-wrap gap-1.5" id="tool-dialog-badges"></div>
+            <h1 id="tool-dialog-title" class="text-[clamp(1.25rem,1rem+1vw,1.6rem)] font-bold text-ink"></h1>
+            <p id="tool-dialog-tagline" class="mt-1 text-sm text-ink-2"></p>
           </div>
-          <form method="dialog" class="dialog-close-form">
+          <form method="dialog">
             <button type="submit" class="btn btn-ghost btn-icon" aria-label="Close tool details">
               <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -233,10 +250,10 @@
 
     <!-- ADD CUSTOM TOOL MODAL -->
     <dialog id="add-tool-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="add-tool-title">
-      <div class="dialog-shell">
-        <header class="dialog-header">
-          <h1 id="add-tool-title" class="dialog-title">Add Custom Tool Card</h1>
-          <form method="dialog" class="dialog-close-form">
+      <div class="flex max-h-[90dvb] flex-col">
+        <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-hairline bg-surface px-6 py-4">
+          <h1 id="add-tool-title" class="text-xl font-bold text-ink">Add Custom Tool Card</h1>
+          <form method="dialog">
             <button type="submit" class="btn btn-ghost btn-icon" aria-label="Close add tool dialog">
               <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -245,50 +262,50 @@
           </form>
         </header>
         <div class="dialog-body">
-          <form id="add-tool-form" class="stacked-form">
-            <div class="form-grid-2">
-              <div class="field-group">
-                <label for="custom-name">Tool Name *</label>
-                <input id="custom-name" name="name" type="text" required placeholder="e.g. Caddy / Prisma / Temporal" />
+          <form id="add-tool-form" class="flex flex-col gap-4">
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div class="flex flex-col gap-1.5">
+                <label for="custom-name" class="text-xs font-semibold text-ink-2">Tool Name *</label>
+                <input id="custom-name" name="name" type="text" class="field-control" required placeholder="e.g. Caddy / Prisma / Temporal" />
               </div>
-              <div class="field-group">
-                <label for="custom-category">Category *</label>
-                <select id="custom-category" name="category" required></select>
-              </div>
-            </div>
-            <div class="field-group">
-              <label for="custom-tagline">One-line Tagline *</label>
-              <input id="custom-tagline" name="tagline" type="text" required placeholder="Durable workflow orchestration for long-running code" />
-            </div>
-            <div class="field-group">
-              <label for="custom-mental-model">Mental Model (How it works) *</label>
-              <textarea id="custom-mental-model" name="mentalModel" rows="3" required placeholder="Explain the core architecture in 2-3 sentences..."></textarea>
-            </div>
-            <div class="form-grid-2">
-              <div class="field-group">
-                <label for="custom-use">When to Use (one per line)</label>
-                <textarea id="custom-use" name="whenToUse" rows="3" placeholder="Multi-step sagas&#10;Reliable scheduled retries"></textarea>
-              </div>
-              <div class="field-group">
-                <label for="custom-gotchas">Gotchas &amp; Pitfalls (one per line)</label>
-                <textarea id="custom-gotchas" name="gotchas" rows="3" placeholder="Workflow determinism rules&#10;Payload size limits"></textarea>
+              <div class="flex flex-col gap-1.5">
+                <label for="custom-category" class="text-xs font-semibold text-ink-2">Category *</label>
+                <select id="custom-category" name="category" class="field-control" required></select>
               </div>
             </div>
-            <div class="field-group">
-              <label for="custom-cheat">Cheat Sheet / Key Command</label>
-              <textarea id="custom-cheat" name="cheatSheet" rows="3" placeholder="npx temporal workflow start ..."></textarea>
+            <div class="flex flex-col gap-1.5">
+              <label for="custom-tagline" class="text-xs font-semibold text-ink-2">One-line Tagline *</label>
+              <input id="custom-tagline" name="tagline" type="text" class="field-control" required placeholder="Durable workflow orchestration for long-running code" />
             </div>
-            <div class="form-grid-2">
-              <div class="field-group">
-                <label for="custom-fc-q">Flashcard Question (Optional)</label>
-                <input id="custom-fc-q" name="fcQuestion" type="text" placeholder="Why must Temporal workflows be deterministic?" />
+            <div class="flex flex-col gap-1.5">
+              <label for="custom-mental-model" class="text-xs font-semibold text-ink-2">Mental Model (How it works) *</label>
+              <textarea id="custom-mental-model" name="mentalModel" rows="3" class="field-control" required placeholder="Explain the core architecture in 2-3 sentences..."></textarea>
+            </div>
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div class="flex flex-col gap-1.5">
+                <label for="custom-use" class="text-xs font-semibold text-ink-2">When to Use (one per line)</label>
+                <textarea id="custom-use" name="whenToUse" rows="3" class="field-control" placeholder="Multi-step sagas&#10;Reliable scheduled retries"></textarea>
               </div>
-              <div class="field-group">
-                <label for="custom-fc-a">Flashcard Answer (Optional)</label>
-                <input id="custom-fc-a" name="fcAnswer" type="text" placeholder="Event-sourcing replays history to recover state." />
+              <div class="flex flex-col gap-1.5">
+                <label for="custom-gotchas" class="text-xs font-semibold text-ink-2">Gotchas &amp; Pitfalls (one per line)</label>
+                <textarea id="custom-gotchas" name="gotchas" rows="3" class="field-control" placeholder="Workflow determinism rules&#10;Payload size limits"></textarea>
               </div>
             </div>
-            <div class="form-actions">
+            <div class="flex flex-col gap-1.5">
+              <label for="custom-cheat" class="text-xs font-semibold text-ink-2">Cheat Sheet / Key Command</label>
+              <textarea id="custom-cheat" name="cheatSheet" rows="3" class="field-control font-mono" placeholder="npx temporal workflow start ..."></textarea>
+            </div>
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div class="flex flex-col gap-1.5">
+                <label for="custom-fc-q" class="text-xs font-semibold text-ink-2">Flashcard Question (Optional)</label>
+                <input id="custom-fc-q" name="fcQuestion" type="text" class="field-control" placeholder="Why must Temporal workflows be deterministic?" />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="custom-fc-a" class="text-xs font-semibold text-ink-2">Flashcard Answer (Optional)</label>
+                <input id="custom-fc-a" name="fcAnswer" type="text" class="field-control" placeholder="Event-sourcing replays history to recover state." />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
               <button type="button" class="btn btn-secondary" id="btn-cancel-add-tool">Cancel</button>
               <button type="submit" class="btn btn-primary">Save Tool Card</button>
             </div>
@@ -299,10 +316,10 @@
 
     <!-- PROGRESS & BACKUP SETTINGS MODAL -->
     <dialog id="settings-dialog" class="modal-dialog modal-md" closedby="any" aria-labelledby="settings-title">
-      <div class="dialog-shell">
-        <header class="dialog-header">
-          <h1 id="settings-title" class="dialog-title">Revision Progress &amp; Backup</h1>
-          <form method="dialog" class="dialog-close-form">
+      <div class="flex max-h-[90dvb] flex-col">
+        <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-hairline bg-surface px-6 py-4">
+          <h1 id="settings-title" class="text-xl font-bold text-ink">Revision Progress &amp; Backup</h1>
+          <form method="dialog">
             <button type="submit" class="btn btn-ghost btn-icon" aria-label="Close settings">
               <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -310,10 +327,10 @@
             </button>
           </form>
         </header>
-        <div class="dialog-body stacked-form">
-          <fieldset class="fieldset-box">
-            <legend>Color Theme Preference</legend>
-            <div class="radio-row" id="theme-radios">
+        <div class="dialog-body">
+          <fieldset class="rounded-xl border border-hairline p-4">
+            <legend class="px-1.5 text-sm font-bold text-ink">Color Theme Preference</legend>
+            <div class="mt-2 flex flex-wrap gap-2.5" id="theme-radios">
               <label class="radio-pill">
                 <input type="radio" name="themePref" value="system" />
                 <span id="system-theme-label">System</span>
@@ -329,24 +346,26 @@
             </div>
           </fieldset>
 
-          <section class="settings-section">
-            <h2>Export / Import Revision State (JSON)</h2>
-            <p class="muted-text">
+          <section class="flex flex-col gap-2.5 rounded-xl border border-hairline p-4">
+            <h2 class="text-base font-bold text-ink">Export / Import Revision State (JSON)</h2>
+            <p class="text-sm text-ink-muted">
               Save your mastery ratings, bookmarks, personal notes, and custom tool cards as a JSON file in your repository or transfer across devices.
             </p>
-            <div class="button-row">
+            <div class="flex flex-wrap gap-2.5">
               <button type="button" class="btn btn-primary" id="btn-export-json">Download Backup JSON</button>
-              <label class="btn btn-secondary file-btn">
+              <label class="btn btn-secondary">
                 <span>Import Backup JSON</span>
                 <input type="file" id="input-import-json" accept="application/json,.json" class="visually-hidden" />
               </label>
             </div>
           </section>
 
-          <section class="settings-section danger-zone">
-            <h2>Reset Revision Progress</h2>
-            <p class="muted-text">Clears mastery tags, quiz stats, and bookmarks (custom notes/tools can be backed up first).</p>
-            <button type="button" class="btn btn-danger" id="btn-reset-progress">Reset Progress Data</button>
+          <section class="flex flex-col gap-2.5 rounded-xl border border-danger-border bg-danger-bg/40 p-4">
+            <h2 class="text-base font-bold text-ink">Reset Revision Progress</h2>
+            <p class="text-sm text-ink-muted">Clears mastery tags, quiz stats, and bookmarks (custom notes/tools can be backed up first).</p>
+            <div>
+              <button type="button" class="btn btn-danger" id="btn-reset-progress">Reset Progress Data</button>
+            </div>
           </section>
         </div>
       </div>

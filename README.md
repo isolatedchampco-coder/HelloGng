@@ -20,6 +20,13 @@ npm test         # Run Node native TypeScript unit tests
 npm run build    # Typecheck (tsc --noEmit) + production Vite build
 ```
 
+## Deploying to Vercel
+
+This project includes a preconfigured [`vercel.json`](vercel.json) for Vite static hosting (`dist/`), immutable `/assets/*` caching, security headers, and SPA rewrites.
+
+- **GitHub Integration (Recommended)**: Push this repository to GitHub (`origin`) and import it at [vercel.com/new](https://vercel.com/new) — every push to `master`/`main` deploys automatically and PRs get preview URLs.
+- **CLI Deploy**: Run `npx vercel login` once, then `npx vercel --prod`.
+
 ## Extending the Catalog
 
 Built-in tools live in `src/data/` grouped by domain (`tools-databases.ts`, `tools-apis.ts`, `tools-hosting.ts`, `tools-infra.ts`, `tools-devops.ts`, `tools-runtime-ai.ts`, `tools-extra.ts`). Add new `ToolEntry` items following `src/types.ts` and run `npm test` to validate schema integrity.

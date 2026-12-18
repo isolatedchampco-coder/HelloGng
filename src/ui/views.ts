@@ -19,6 +19,18 @@ const STATUS_META: Record<MasteryStatus, { label: string; symbol: string; cls: s
   mastered: { label: 'Mastered', symbol: '✓', cls: 'badge-mastered' },
 };
 
+const CATEGORY_DOT_CLASS: Record<CategoryId, string> = {
+  databases: 'bg-indigo-400',
+  apis: 'bg-sky-400',
+  hosting: 'bg-emerald-400',
+  containers: 'bg-violet-400',
+  devops: 'bg-amber-400',
+  security: 'bg-rose-400',
+  messaging: 'bg-teal-400',
+  runtime: 'bg-blue-400',
+  ai: 'bg-fuchsia-400',
+};
+
 const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
 
 export interface AppCallbacks {
@@ -52,9 +64,9 @@ export function renderStatsBar(container: HTMLElement, tools: ToolEntry[], progr
     container.append(
       el(
         'div',
-        { class: 'stat-chip' },
-        el('span', { class: 'stat-value' }, item.value),
-        el('span', { class: 'stat-label' }, item.label)
+        { class: 'flex min-w-[96px] flex-col rounded-xl border border-hairline bg-subtle px-3.5 py-2' },
+        el('span', { class: 'text-lg font-extrabold leading-tight text-ink' }, item.value),
+        el('span', { class: 'text-xs font-semibold text-ink-muted' }, item.label)
       )
     );
   }
@@ -73,6 +85,10 @@ export function renderCategoryPills(
   }
 
   const makePill = (id: CategoryId | 'all', label: string, count: number) => {
+    const dot =
+      id !== 'all'
+        ? el('span', { class: `size-2 rounded-full ${CATEGORY_DOT_CLASS[id]}`, 'aria-hidden': 'true' })
+        : null;
     const btn = el(
       'button',
       {
@@ -80,8 +96,9 @@ export function renderCategoryPills(
         class: 'pill-btn',
         'aria-pressed': String(activeCategory === id),
       },
+      dot,
       label,
-      el('span', { class: 'pill-count' }, `(${count})`)
+      el('span', { class: 'text-[0.75em] opacity-80' }, `(${count})`)
     );
     btn.addEventListener('click', () => onSelect(id));
     return btn;
@@ -113,9 +130,9 @@ export function renderExploreGrid(
     gridEl.append(
       el(
         'div',
-        { class: 'empty-state' },
-        el('h2', {}, 'No matching tools found'),
-        el('p', { class: 'muted-text' }, 'Try broadening your search keywords or resetting category/status filters.'),
+        { class: 'surface-card col-span-full flex flex-col items-center gap-3 rounded-2xl border-dashed p-12 text-center' },
+        el('h2', { class: 'text-lg font-bold text-ink' }, 'No matching tools found'),
+        el('p', { class: 'text-sm text-ink-muted' }, 'Try broadening your search keywords or resetting category/status filters.'),
         resetBtn
       )
     );
@@ -135,13 +152,20 @@ export function renderExploreGrid(
       meta.label
     );
 
-    const catBadge = el('span', { class: 'badge' }, cat?.shortLabel ?? tool.category);
+    const catBadge = el(
+      'span',
+      { class: 'badge' },
+      el('span', { class: `size-1.5 rounded-full ${CATEGORY_DOT_CLASS[tool.category]}`, 'aria-hidden': 'true' }),
+      cat?.shortLabel ?? tool.category
+    );
 
     const bookmarkBtn = el(
       'button',
       {
         type: 'button',
-        class: 'bookmark-btn',
+        class: isBookmarked
+          ? 'inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-warn-border bg-warn-bg text-warn-text cursor-pointer'
+          : 'inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-subtle text-ink-muted hover:text-ink cursor-pointer',
         'aria-pressed': String(isBookmarked),
         'aria-label': isBookmarked ? `Remove bookmark for ${tool.name}` : `Bookmark ${tool.name}`,
       },
@@ -149,13 +173,24 @@ export function renderExploreGrid(
     );
     bookmarkBtn.addEventListener('click', () => cb.toggleBookmark(tool.id));
 
-    const titleBtn = el('button', { type: 'button', class: 'card-title-btn' }, tool.name);
+    const titleBtn = el(
+      'button',
+      {
+        type: 'button',
+        class: 'cursor-pointer border-0 bg-transparent p-0 text-start text-lg font-bold tracking-tight text-ink hover:text-accent hover:underline',
+      },
+      tool.name
+    );
     titleBtn.addEventListener('click', () => cb.openToolModal(tool.id));
 
     const primitives = el(
       'div',
-      { class: 'primitives-row' },
-      ...tool.keyPrimitives.slice(0, 3).map((p) => el('span', { class: 'primitive-chip' }, p))
+      { class: 'mt-auto flex flex-wrap gap-1.5 pt-1' },
+      ...tool.keyPrimitives
+        .slice(0, 3)
+        .map((p) =>
+          el('span', { class: 'rounded-md border border-hairline bg-subtle px-2 py-0.5 font-mono text-xs text-ink-2' }, p)
+        )
     );
 
     const openBtn = el('button', { type: 'button', class: 'btn btn-secondary btn-sm' }, 'Revise & Practice');
@@ -164,21 +199,27 @@ export function renderExploreGrid(
     gridEl.append(
       el(
         'article',
-        { class: 'tool-card' },
+        { class: 'surface-card tool-card-motion flex min-w-0 flex-col gap-3 rounded-2xl p-4.5 hover:border-accent' },
         el(
           'div',
-          { class: 'card-top' },
-          el('div', { class: 'card-badges' }, catBadge, statusBadge, tool.isCustom ? el('span', { class: 'badge' }, 'Custom') : null),
+          { class: 'flex items-start justify-between gap-2' },
+          el(
+            'div',
+            { class: 'flex flex-wrap items-center gap-1.5' },
+            catBadge,
+            statusBadge,
+            tool.isCustom ? el('span', { class: 'badge' }, 'Custom') : null
+          ),
           bookmarkBtn
         ),
         titleBtn,
-        el('p', { class: 'card-tagline' }, tool.tagline),
-        el('p', { class: 'card-mental-preview' }, tool.mentalModel),
+        el('p', { class: 'text-sm leading-snug text-ink-2' }, tool.tagline),
+        el('p', { class: 'card-clamp-3 text-[0.84rem] text-ink-muted' }, tool.mentalModel),
         primitives,
         el(
           'div',
-          { class: 'card-footer' },
-          el('span', { class: 'tier-label' }, tool.tier),
+          { class: 'flex items-center justify-between gap-2 border-t border-hairline pt-3' },
+          el('span', { class: 'text-xs font-semibold text-ink-muted' }, tool.tier),
           openBtn
         )
       )
@@ -204,7 +245,12 @@ export function renderToolModal(
   clearChildren(badgesEl);
   const stMeta = STATUS_META[status];
   badgesEl.append(
-    el('span', { class: 'badge' }, cat?.label ?? tool.category),
+    el(
+      'span',
+      { class: 'badge' },
+      el('span', { class: `size-1.5 rounded-full ${CATEGORY_DOT_CLASS[tool.category]}`, 'aria-hidden': 'true' }),
+      cat?.label ?? tool.category
+    ),
     el('span', { class: 'badge' }, tool.tier),
     el('span', { class: `badge ${stMeta.cls}` }, el('span', { 'aria-hidden': 'true' }, stMeta.symbol), stMeta.label)
   );
@@ -255,7 +301,7 @@ export function renderToolModal(
           href: tool.officialUrl,
           target: '_blank',
           rel: 'noopener noreferrer',
-          class: 'btn btn-sm btn-ghost',
+          class: 'btn btn-sm btn-ghost text-accent',
         },
         'Official Docs ↗'
       )
@@ -264,9 +310,9 @@ export function renderToolModal(
   bodyEl.append(
     el(
       'div',
-      { class: 'mastery-bar' },
-      el('div', { class: 'mastery-buttons' }, ...masteryBtns),
-      el('div', { class: 'mastery-buttons' }, bmBtn, docsLink)
+      { class: 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-subtle p-3.5' },
+      el('div', { class: 'flex flex-wrap gap-1.5' }, ...masteryBtns),
+      el('div', { class: 'flex flex-wrap gap-1.5' }, bmBtn, docsLink)
     )
   );
 
@@ -274,10 +320,14 @@ export function renderToolModal(
   bodyEl.append(
     el(
       'section',
-      { class: 'detail-section callout-box' },
-      el('h2', {}, 'Core Mental Model'),
-      el('p', {}, tool.mentalModel),
-      el('p', { class: 'muted-text' }, `Architecture: ${tool.architectureSummary} · Scaling: ${tool.scalingModel}`)
+      { class: 'flex flex-col gap-2 rounded-xl border border-hairline bg-subtle p-4' },
+      el('h2', { class: 'text-base font-bold text-ink' }, 'Core Mental Model'),
+      el('p', { class: 'text-sm leading-relaxed text-ink-2' }, tool.mentalModel),
+      el(
+        'p',
+        { class: 'border-t border-hairline pt-2 text-xs text-ink-muted' },
+        `Architecture: ${tool.architectureSummary} · Scaling: ${tool.scalingModel}`
+      )
     )
   );
 
@@ -285,18 +335,26 @@ export function renderToolModal(
   bodyEl.append(
     el(
       'div',
-      { class: 'detail-grid-2' },
+      { class: 'grid grid-cols-1 gap-3.5 sm:grid-cols-2' },
       el(
         'section',
-        { class: 'detail-section callout-box' },
-        el('h2', {}, 'When to Use'),
-        el('ul', { class: 'clean-list' }, ...tool.whenToUse.map((item) => el('li', {}, item)))
+        { class: 'flex flex-col gap-2 rounded-xl border border-hairline bg-subtle p-4' },
+        el('h2', { class: 'text-base font-bold text-ink' }, 'When to Use'),
+        el(
+          'ul',
+          { class: 'list-disc space-y-1.5 pl-5 text-sm text-ink-2' },
+          ...tool.whenToUse.map((item) => el('li', {}, item))
+        )
       ),
       el(
         'section',
-        { class: 'detail-section callout-box callout-warn' },
-        el('h2', {}, 'Production Gotchas & Tradeoffs'),
-        el('ul', { class: 'clean-list' }, ...tool.gotchas.map((item) => el('li', {}, item)))
+        { class: 'flex flex-col gap-2 rounded-xl border border-warn-border bg-warn-bg p-4' },
+        el('h2', { class: 'text-base font-bold text-warn-text' }, 'Production Gotchas & Tradeoffs'),
+        el(
+          'ul',
+          { class: 'list-disc space-y-1.5 pl-5 text-sm text-ink' },
+          ...tool.gotchas.map((item) => el('li', {}, item))
+        )
       )
     )
   );
@@ -305,15 +363,28 @@ export function renderToolModal(
   bodyEl.append(
     el(
       'section',
-      { class: 'detail-section' },
-      el('h2', {}, 'Key Concepts to Recall'),
-      el('div', { class: 'primitives-row' }, ...tool.keyPrimitives.map((p) => el('span', { class: 'primitive-chip' }, p)))
+      { class: 'flex flex-col gap-2' },
+      el('h2', { class: 'text-base font-bold text-ink' }, 'Key Concepts to Recall'),
+      el(
+        'div',
+        { class: 'flex flex-wrap gap-1.5' },
+        ...tool.keyPrimitives.map((p) =>
+          el('span', { class: 'rounded-md border border-hairline bg-subtle px-2.5 py-1 font-mono text-xs text-ink-2' }, p)
+        )
+      )
     )
   );
 
   // Copy-Ready Cheat Sheet
   const captionId = `cheat-caption-${tool.id}`;
-  const copyBtn = el('button', { type: 'button', class: 'btn btn-sm btn-secondary' }, 'Copy Snippet');
+  const copyBtn = el(
+    'button',
+    {
+      type: 'button',
+      class: 'inline-flex items-center rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-slate-100 hover:bg-white/20 cursor-pointer',
+    },
+    'Copy Snippet'
+  );
   copyBtn.addEventListener('click', async () => {
     const ok = await copyToClipboard(tool.cheatSheet);
     copyBtn.textContent = ok ? 'Copied!' : 'Copy failed';
@@ -326,17 +397,21 @@ export function renderToolModal(
   bodyEl.append(
     el(
       'figure',
-      { class: 'code-figure' },
+      { class: 'overflow-hidden rounded-xl border border-hairline bg-code text-slate-200' },
       el(
         'figcaption',
-        { id: captionId, class: 'code-header' },
+        {
+          id: captionId,
+          class: 'flex items-center justify-between gap-3 border-b border-white/10 bg-code-bar px-4 py-2 text-xs font-medium text-slate-300',
+        },
         el('span', {}, `${tool.cheatSheetTitle} (${tool.cheatSheetLang})`),
         copyBtn
       ),
       el(
         'pre',
         {
-          class: 'code-pre',
+          class: 'm-0 overflow-x-auto px-4 py-3.5 font-mono text-[0.82rem] leading-relaxed text-slate-100',
+          style: 'color-scheme: dark;',
           role: 'region',
           'aria-labelledby': captionId,
           tabindex: '0',
@@ -352,17 +427,23 @@ export function renderToolModal(
     bodyEl.append(
       el(
         'section',
-        { class: 'detail-section' },
-        el('h2', {}, 'Alternatives & Comparisons'),
+        { class: 'flex flex-col gap-2' },
+        el('h2', { class: 'text-base font-bold text-ink' }, 'Alternatives & Comparisons'),
         el(
           'div',
-          { class: 'clean-list' },
+          { class: 'flex flex-col gap-2' },
           ...tool.alternatives.map((alt) => {
             const target = cb.getTools().find((t) => t.id === alt.idOrName);
-            const row = el('div', { class: 'callout-box' });
-            row.append(el('strong', {}, target ? target.name : alt.idOrName), `: ${alt.contrast} `);
+            const row = el('div', { class: 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-subtle px-3.5 py-2.5 text-sm text-ink-2' });
+            row.append(
+              el('span', {}, el('strong', { class: 'text-ink' }, target ? target.name : alt.idOrName), `: ${alt.contrast}`)
+            );
             if (target && allToolIds.has(target.id)) {
-              const cmpBtn = el('button', { type: 'button', class: 'btn btn-sm btn-ghost' }, `Compare ${tool.name} vs ${target.name}`);
+              const cmpBtn = el(
+                'button',
+                { type: 'button', class: 'btn btn-sm btn-ghost text-accent' },
+                `Compare vs ${target.name} →`
+              );
               cmpBtn.addEventListener('click', () => {
                 dialog.close();
                 cb.compareTools(tool.id, target.id);
@@ -377,11 +458,20 @@ export function renderToolModal(
   }
 
   // Inline Mini Quick-Check Quiz
-  const quizWrap = el('section', { class: 'detail-section callout-box' }, el('h2', {}, 'Quick Recall Check'), el('p', {}, tool.quiz.scenario));
-  const feedbackEl = el('p', { class: 'muted-text' });
-  const optList = el('div', { class: 'quiz-options' });
+  const quizWrap = el(
+    'section',
+    { class: 'flex flex-col gap-2.5 rounded-xl border border-hairline bg-subtle p-4' },
+    el('h2', { class: 'text-base font-bold text-ink' }, 'Quick Recall Check'),
+    el('p', { class: 'text-sm text-ink-2' }, tool.quiz.scenario)
+  );
+  const feedbackEl = el('p', { class: 'text-sm font-medium text-ink-muted' });
+  const optList = el('div', { class: 'flex flex-col gap-2' });
   tool.quiz.options.forEach((optText, idx) => {
-    const btn = el('button', { type: 'button', class: 'btn quiz-option-btn' }, optText);
+    const btn = el(
+      'button',
+      { type: 'button', class: 'btn !justify-start !text-start !font-medium !py-2.5 !h-auto' },
+      optText
+    );
     btn.addEventListener('click', () => {
       const allBtns = Array.from(optList.querySelectorAll('button'));
       allBtns.forEach((b, i) => {
@@ -391,7 +481,7 @@ export function renderToolModal(
       });
       const isRight = idx === tool.quiz.correctIndex;
       cb.recordQuizAnswer(isRight);
-      feedbackEl.textContent = `${isRight ? 'Correct!' : 'Not quite.'} ${tool.quiz.explanation}`;
+      feedbackEl.textContent = `${isRight ? '✓ Correct!' : '✕ Not quite.'} ${tool.quiz.explanation}`;
       announce(feedbackEl.textContent);
     });
     optList.append(btn);
@@ -404,10 +494,11 @@ export function renderToolModal(
   const noteArea = el('textarea', {
     id: noteId,
     rows: '3',
+    class: 'field-control',
     placeholder: 'Write your own project gotchas, interview notes, or CLI reminders...',
   }) as HTMLTextAreaElement;
   noteArea.value = progress.notes[tool.id] ?? '';
-  const noteStatus = el('span', { class: 'muted-text' });
+  const noteStatus = el('span', { class: 'text-xs font-medium text-ok-text' });
   const saveNoteBtn = el('button', { type: 'button', class: 'btn btn-secondary btn-sm' }, 'Save Note');
   saveNoteBtn.addEventListener('click', () => {
     cb.saveNote(tool.id, noteArea.value);
@@ -415,9 +506,9 @@ export function renderToolModal(
     announce('Personal note saved');
   });
 
-  const noteActions = el('div', { class: 'form-actions' }, noteStatus, saveNoteBtn);
+  const noteActions = el('div', { class: 'flex items-center justify-end gap-2.5' }, noteStatus, saveNoteBtn);
   if (tool.isCustom) {
-    const delBtn = el('button', { type: 'button', class: 'btn btn-danger btn-sm' }, 'Delete Custom Tool');
+    const delBtn = el('button', { type: 'button', class: 'btn btn-danger btn-sm mr-auto' }, 'Delete Custom Tool');
     delBtn.addEventListener('click', () => {
       cb.deleteCustomTool(tool.id);
       dialog.close();
@@ -428,8 +519,8 @@ export function renderToolModal(
   bodyEl.append(
     el(
       'section',
-      { class: 'detail-section' },
-      el('label', { for: noteId }, el('h2', {}, 'Personal Revision Notes')),
+      { class: 'flex flex-col gap-2' },
+      el('label', { for: noteId }, el('h2', { class: 'text-base font-bold text-ink' }, 'Personal Revision Notes')),
       noteArea,
       noteActions
     )
@@ -471,9 +562,9 @@ export class FlashcardsController {
       this.stageEl.append(
         el(
           'div',
-          { class: 'empty-state' },
-          el('h2', {}, 'No flashcards in this selection'),
-          el('p', { class: 'muted-text' }, 'Try switching Deck to "All Cards" or bookmarking tools in Explore.')
+          { class: 'surface-card flex flex-col items-center gap-3 rounded-2xl border-dashed p-12 text-center' },
+          el('h2', { class: 'text-lg font-bold text-ink' }, 'No flashcards in this selection'),
+          el('p', { class: 'text-sm text-ink-muted' }, 'Try switching Deck to "All Cards" or bookmarking tools in Explore.')
         )
       );
       return;
@@ -486,31 +577,36 @@ export class FlashcardsController {
 
     const cardEl = el(
       'article',
-      { class: 'flashcard-card' },
+      { class: 'surface-card flex flex-col gap-5 rounded-2xl p-6 sm:p-8' },
       el(
         'div',
-        { class: 'card-badges' },
-        el('span', { class: 'badge' }, cat?.shortLabel ?? current.category),
+        { class: 'flex flex-wrap items-center gap-1.5' },
+        el(
+          'span',
+          { class: 'badge' },
+          el('span', { class: `size-1.5 rounded-full ${CATEGORY_DOT_CLASS[current.category]}`, 'aria-hidden': 'true' }),
+          cat?.shortLabel ?? current.category
+        ),
         el('span', { class: 'badge' }, current.toolName),
         el('span', { class: `badge ${stMeta.cls}` }, el('span', { 'aria-hidden': 'true' }, stMeta.symbol), stMeta.label)
       ),
-      el('h2', { class: 'flashcard-question' }, current.card.question),
-      el('p', { class: 'muted-text' }, `Hint: ${current.card.hint}`)
+      el('h2', { class: 'text-[clamp(1.1rem,1rem+0.55vw,1.4rem)] font-bold text-ink' }, current.card.question),
+      el('p', { class: 'text-sm text-ink-muted' }, `Hint: ${current.card.hint}`)
     );
 
     if (!this.flipped) {
       const revealBtn = el('button', { type: 'button', class: 'btn btn-primary' }, 'Reveal Answer (Space)');
       revealBtn.addEventListener('click', () => this.flip());
-      const openBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm' }, `Open ${current.toolName} Guide`);
+      const openBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-sm text-accent' }, `Open ${current.toolName} Guide`);
       openBtn.addEventListener('click', () => this.cb.openToolModal(current.toolId));
-      cardEl.append(el('div', { class: 'button-row' }, revealBtn, openBtn));
+      cardEl.append(el('div', { class: 'flex flex-wrap gap-2.5' }, revealBtn, openBtn));
     } else {
       cardEl.append(
         el(
           'div',
-          { class: 'flashcard-answer-box' },
-          el('strong', {}, 'Answer'),
-          el('p', {}, current.card.answer)
+          { class: 'flex flex-col gap-1.5 rounded-xl border border-hairline border-l-4 border-l-accent bg-subtle p-4' },
+          el('strong', { class: 'text-sm font-bold text-accent' }, 'Answer'),
+          el('p', { class: 'text-sm leading-relaxed text-ink' }, current.card.answer)
         )
       );
 
@@ -531,7 +627,7 @@ export class FlashcardsController {
       const btnMastered = el('button', { type: 'button', class: 'btn btn-primary' }, '✓ Got It (Mastered)');
       btnMastered.addEventListener('click', () => rate('mastered'));
 
-      cardEl.append(el('div', { class: 'button-row' }, btnAgain, btnLearning, btnMastered));
+      cardEl.append(el('div', { class: 'flex flex-wrap gap-2.5' }, btnAgain, btnLearning, btnMastered));
     }
 
     this.stageEl.append(cardEl);
@@ -563,11 +659,15 @@ export class QuizController {
   render(): void {
     clearChildren(this.stageEl);
     const stats = this.cb.getProgress().quizStats;
-    this.scoreMetaEl.textContent = `Round: ${this.index + 1}/${Math.max(1, this.items.length)} · Streak: ${stats.streak} (Best: ${stats.bestStreak})`;
+    this.scoreMetaEl.textContent = `Round: ${Math.min(this.index + 1, Math.max(1, this.items.length))}/${Math.max(1, this.items.length)} · Streak: ${stats.streak} (Best: ${stats.bestStreak})`;
 
     if (this.items.length === 0) {
       this.stageEl.append(
-        el('div', { class: 'empty-state' }, el('h2', {}, 'No quiz questions available for this domain.'))
+        el(
+          'div',
+          { class: 'surface-card flex flex-col items-center gap-3 rounded-2xl border-dashed p-12 text-center' },
+          el('h2', { class: 'text-lg font-bold text-ink' }, 'No quiz questions available for this domain.')
+        )
       );
       return;
     }
@@ -578,10 +678,10 @@ export class QuizController {
       this.stageEl.append(
         el(
           'article',
-          { class: 'quiz-card' },
-          el('h2', {}, `Round Complete: ${this.roundCorrect} / ${this.items.length}`),
-          el('p', { class: 'muted-text' }, 'Missed scenarios are automatically marked "Need Review" so they surface first in Flashcards.'),
-          el('div', { class: 'button-row' }, againBtn)
+          { class: 'surface-card flex flex-col gap-4 rounded-2xl p-6 sm:p-8' },
+          el('h2', { class: 'text-xl font-bold text-ink' }, `Round Complete: ${this.roundCorrect} / ${this.items.length}`),
+          el('p', { class: 'text-sm text-ink-muted' }, 'Missed scenarios are automatically marked "Need Review" so they surface first in Flashcards.'),
+          el('div', { class: 'flex flex-wrap gap-2.5' }, againBtn)
         )
       );
       return;
@@ -592,18 +692,26 @@ export class QuizController {
 
     const card = el(
       'article',
-      { class: 'quiz-card' },
+      { class: 'surface-card flex flex-col gap-5 rounded-2xl p-6 sm:p-8' },
       el(
         'div',
-        { class: 'card-badges' },
-        el('span', { class: 'badge' }, cat?.shortLabel ?? item.category),
+        { class: 'flex flex-wrap items-center gap-1.5' },
+        el(
+          'span',
+          { class: 'badge' },
+          el('span', { class: `size-1.5 rounded-full ${CATEGORY_DOT_CLASS[item.category]}`, 'aria-hidden': 'true' }),
+          cat?.shortLabel ?? item.category
+        ),
         el('span', { class: 'badge' }, `Topic: ${item.toolName}`)
       ),
-      el('h2', { class: 'flashcard-question' }, item.scenario)
+      el('h2', { class: 'text-[clamp(1.08rem,1rem+0.45vw,1.3rem)] font-bold text-ink' }, item.scenario)
     );
 
-    const optionsWrap = el('div', { class: 'quiz-options' });
-    const explanationBox = el('div', { class: 'flashcard-answer-box', hidden: true });
+    const optionsWrap = el('div', { class: 'flex flex-col gap-2.5' });
+    const explanationBox = el('div', {
+      class: 'flex flex-col gap-1.5 rounded-xl border border-hairline border-l-4 border-l-accent bg-subtle p-4',
+      hidden: true,
+    });
     const nextBtn = el('button', { type: 'button', class: 'btn btn-primary', hidden: true }, 'Next Scenario →');
     nextBtn.addEventListener('click', () => {
       this.index++;
@@ -612,7 +720,11 @@ export class QuizController {
     });
 
     item.options.forEach((optText, optIdx) => {
-      const btn = el('button', { type: 'button', class: 'btn quiz-option-btn' }, optText);
+      const btn = el(
+        'button',
+        { type: 'button', class: 'btn !justify-start !text-start !font-medium !py-3 !h-auto' },
+        optText
+      );
       btn.addEventListener('click', () => {
         if (this.answeredCurrent) return;
         this.answeredCurrent = true;
@@ -630,8 +742,12 @@ export class QuizController {
         }
         clearChildren(explanationBox);
         explanationBox.append(
-          el('strong', {}, isCorrect ? '✓ Correct!' : '✕ Incorrect — flagged for review'),
-          el('p', {}, item.explanation)
+          el(
+            'strong',
+            { class: isCorrect ? 'text-sm font-bold text-ok-text' : 'text-sm font-bold text-danger-text' },
+            isCorrect ? '✓ Correct!' : '✕ Incorrect — flagged for review'
+          ),
+          el('p', { class: 'text-sm leading-relaxed text-ink-2' }, item.explanation)
         );
         explanationBox.hidden = false;
         nextBtn.hidden = false;
@@ -640,7 +756,7 @@ export class QuizController {
       optionsWrap.append(btn);
     });
 
-    card.append(optionsWrap, explanationBox, el('div', { class: 'button-row' }, nextBtn));
+    card.append(optionsWrap, explanationBox, el('div', { class: 'flex flex-wrap gap-2.5' }, nextBtn));
     this.stageEl.append(card);
   }
 }
@@ -682,39 +798,56 @@ export function renderComparisonView(
     if (!a || !b) return;
 
     const listCell = (items: string[]) =>
-      el('td', {}, el('ul', { class: 'clean-list' }, ...items.map((x) => el('li', {}, x))));
+      el(
+        'td',
+        { class: 'border-b border-hairline px-4 py-3.5 align-top text-sm text-ink-2' },
+        el('ul', { class: 'list-disc space-y-1 pl-4' }, ...items.map((x) => el('li', {}, x)))
+      );
+
+    const textCell = (txt: string) =>
+      el('td', { class: 'border-b border-hairline px-4 py-3.5 align-top text-sm text-ink-2' }, txt);
 
     const rows: Array<[string, HTMLElement, HTMLElement]> = [
-      ['Domain & Tier', el('td', {}, `${CATEGORY_MAP.get(a.category)?.shortLabel} · ${a.tier}`), el('td', {}, `${CATEGORY_MAP.get(b.category)?.shortLabel} · ${b.tier}`)],
-      ['Mental Model', el('td', {}, a.mentalModel), el('td', {}, b.mentalModel)],
-      ['Architecture', el('td', {}, a.architectureSummary), el('td', {}, b.architectureSummary)],
-      ['Scaling Model', el('td', {}, a.scalingModel), el('td', {}, b.scalingModel)],
+      ['Domain & Tier', textCell(`${CATEGORY_MAP.get(a.category)?.shortLabel} · ${a.tier}`), textCell(`${CATEGORY_MAP.get(b.category)?.shortLabel} · ${b.tier}`)],
+      ['Mental Model', textCell(a.mentalModel), textCell(b.mentalModel)],
+      ['Architecture', textCell(a.architectureSummary), textCell(b.architectureSummary)],
+      ['Scaling Model', textCell(a.scalingModel), textCell(b.scalingModel)],
       ['When to Use', listCell(a.whenToUse), listCell(b.whenToUse)],
       ['Gotchas / Limits', listCell(a.gotchas), listCell(b.gotchas)],
-      ['Key Primitives', el('td', {}, a.keyPrimitives.join(' · ')), el('td', {}, b.keyPrimitives.join(' · '))],
+      ['Key Primitives', textCell(a.keyPrimitives.join(' · ')), textCell(b.keyPrimitives.join(' · '))],
     ];
 
     tableWrap.append(
       el(
         'table',
-        { class: 'compare-table' },
-        el('caption', {}, `Architecture Comparison: ${a.name} vs ${b.name}`),
+        { class: 'w-full border-collapse text-start' },
+        el(
+          'caption',
+          { class: 'border-b border-hairline bg-subtle px-4 py-3 text-start text-sm font-bold text-ink' },
+          `Architecture Comparison: ${a.name} vs ${b.name}`
+        ),
         el(
           'thead',
           {},
           el(
             'tr',
-            {},
-            el('th', { scope: 'col' }, 'Dimension'),
-            el('th', { scope: 'col' }, a.name),
-            el('th', { scope: 'col' }, b.name)
+            { class: 'bg-subtle/60' },
+            el('th', { scope: 'col', class: 'border-b border-hairline px-4 py-3 text-start text-xs font-bold uppercase tracking-wider text-ink-muted' }, 'Dimension'),
+            el('th', { scope: 'col', class: 'border-b border-hairline px-4 py-3 text-start text-sm font-bold text-ink' }, a.name),
+            el('th', { scope: 'col', class: 'border-b border-hairline px-4 py-3 text-start text-sm font-bold text-ink' }, b.name)
           )
         ),
         el(
           'tbody',
           {},
           ...rows.map(([label, cellA, cellB]) =>
-            el('tr', {}, el('th', { scope: 'row' }, label), cellA, cellB)
+            el(
+              'tr',
+              { class: 'hover:bg-subtle/40' },
+              el('th', { scope: 'row', class: 'w-44 border-b border-hairline bg-subtle/50 px-4 py-3.5 text-start align-top text-xs font-bold uppercase tracking-wide text-ink-muted' }, label),
+              cellA,
+              cellB
+            )
           )
         )
       )
